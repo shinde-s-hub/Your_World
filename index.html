@@ -1,1 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090812">
+  <meta name="description" content="A little universe made to celebrate your birthday.">
+  <title>A Birthday Written in the Stars</title>
 
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090812;
+      color: #f7f2ff;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; background: #090812; }
+    a { color: inherit; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      align-items: center;
+      min-height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+    }
+
+    .hero::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(9,8,18,.84), rgba(9,8,18,.48) 43%, rgba(9,8,18,.08)),
+        linear-gradient(0deg, rgba(9,8,18,.5), transparent 28%, transparent 78%, rgba(9,8,18,.35));
+    }
+
+    .topbar {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px clamp(22px, 6vw, 88px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f3cb85;
+      box-shadow: 0 0 16px #f3cb85;
+    }
+
+    .top-note {
+      color: rgba(247,242,255,.64);
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      width: min(650px, 88vw);
+      margin: 5vh 0 2vh clamp(24px, 10.5vw, 160px);
+    }
+
+    .eyebrow {
+      margin: 0 0 20px;
+      color: #e8c78b;
+      font-size: 10px;
+      letter-spacing: .34em;
+      line-height: 1.6;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 700px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(56px, 9.1vw, 124px);
+      font-weight: 400;
+      letter-spacing: -.065em;
+      line-height: .92;
+    }
+
+    h1 .recipient {
+      display: block;
+      color: #f0d7a4;
+      font-style: italic;
+    }
+
+    .intro {
+      max-width: 410px;
+      margin: 24px 0 30px;
+      color: rgba(247,242,255,.72);
+      font-size: clamp(14px, 1.45vw, 17px);
+      line-height: 1.8;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 22px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid rgba(240,215,164,.75);
+      border-radius: 999px;
+      color: #fbf5e8;
+      background: rgba(24,20,34,.5);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .cta:hover, .cta:focus-visible {
+      transform: translateY(-2px);
+      background: rgba(240,215,164,.14);
+      outline: 2px solid rgba(240,215,164,.65);
+      outline-offset: 3px;
+    }
+
+    .cta span { color: #e8c78b; font-size: 17px; }
+
+    .scene-error {
+      position: absolute;
+      right: 24px;
+      bottom: 80px;
+      z-index: 2;
+      max-width: 320px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 10px;
+      color: white;
+      background: #211b2b;
+      font-size: 13px;
+    }
+
+    .scene-error[hidden] { display: none; }
+
+    .scroll-note {
+      position: absolute;
+      right: clamp(22px, 6vw, 88px);
+      bottom: 28px;
+      color: rgba(247,242,255,.56);
+      font-size: 9px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+
+    .wish-section {
+      display: grid;
+      min-height: 68vh;
+      place-items: center;
+      padding: 90px 24px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(106,74,129,.2), transparent 58%),
+        #090812;
+    }
+
+    .wish-card {
+      width: min(650px, 100%);
+      padding: clamp(30px, 6vw, 66px);
+      border: 1px solid rgba(225,206,244,.14);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(34,28,47,.86), rgba(17,15,28,.76));
+      box-shadow: 0 22px 90px rgba(0,0,0,.24);
+      text-align: center;
+    }
+
+    .wish-card .eyebrow { margin-bottom: 16px; }
+
+    h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 6vw, 62px);
+      font-weight: 400;
+      letter-spacing: -.04em;
+    }
+
+    .wish-message {
+      max-width: 460px;
+      margin: 22px auto 0;
+      color: rgba(247,242,255,.72);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(17px, 2.2vw, 21px);
+      line-height: 1.8;
+    }
+
+    .signature {
+      margin: 28px 0 0;
+      color: #e8c78b;
+      font-size: 10px;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+
+    footer {
+      padding: 0 24px 28px;
+      color: rgba(247,242,255,.34);
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 20px 22px; }
+      .top-note { max-width: 130px; text-align: right; line-height: 1.6; }
+      .hero-copy { margin: 7vh 0 0 24px; }
+      .intro { max-width: 320px; }
+      .scroll-note { display: none; }
+      .hero::after {
+        background:
+          linear-gradient(90deg, rgba(9,8,18,.72), rgba(9,8,18,.2)),
+          linear-gradient(0deg, rgba(9,8,18,.46), transparent 70%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .cta { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="birthday-title">
+      <div id="solar-system" class="scene" aria-label="Interactive solar system backdrop"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="A little universe, back to top">
+          <span class="brand-mark" aria-hidden="true"></span>
+          A Little Universe
+        </a>
+        <span class="top-note">Today, the stars are celebrating you</span>
+      </header>
+
+      <div class="hero-copy" id="top">
+        <p class="eyebrow">One more beautiful trip around the Sun</p>
+        <h1 id="birthday-title">
+          <span id="greeting">Happy Birthday</span>
+          <span class="recipient" id="recipient">friend</span>
+        </h1>
+        <p class="intro" id="intro-message"></p>
+        <a class="cta" href="#birthday-note">
+          Open your birthday wish <span aria-hidden="true">↘</span>
+        </a>
+      </div>
+
+      <p class="scene-error" id="scene-error" role="status" hidden>
+        The 3D scene could not start in this browser. Your birthday wish is still here below.
+      </p>
+      <span class="scroll-note" aria-hidden="true">Scroll for your wish</span>
+    </section>
+
+    <section class="wish-section" id="birthday-note" aria-labelledby="wish-title">
+      <div class="wish-card">
+        <p class="eyebrow">A wish, from the whole universe</p>
+        <h2 id="wish-title">For your next orbit</h2>
+        <p class="wish-message" id="wish-message"></p>
+        <p class="signature" id="signature"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Made for one very special day</footer>
+
+  <script type="module">
+    // Edit these values to personalize this birthday page.
+    const birthday = {
+      name: 'friend',
+      greeting: 'Happy Birthday',
+      intro: 'The universe feels a little brighter today. Make a wish, pick a planet, and let this next chapter be your most wonderful one yet.',
+      wish: 'May the year ahead bring you bright surprises, people who feel like home, and countless little reasons to celebrate.',
+      signature: 'With love, always',
+    };
+
+    document.title = `${birthday.greeting}, ${birthday.name} — A Little Universe`;
+    document.querySelector('#greeting').textContent = birthday.greeting;
+    document.querySelector('#recipient').textContent = birthday.name;
+    document.querySelector('#intro-message').textContent = birthday.intro;
+    document.querySelector('#wish-message').textContent = birthday.wish;
+    document.querySelector('#signature').textContent = birthday.signature;
+
+    try {
+      const { mountSolarSystem } = await import('./solar-system.js');
+      mountSolarSystem(document.querySelector('#solar-system'), {
+        label: `A little universe for ${birthday.name}`,
+        speed: 1,
+      });
+    } catch (error) {
+      console.error('Unable to mount the solar system scene:', error);
+      document.querySelector('#scene-error').hidden = false;
+    }
+  </script>
+</body>
+</html>
